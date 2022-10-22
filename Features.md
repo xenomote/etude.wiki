@@ -44,7 +44,9 @@
 
 # Logging
 
-- arbitrary log messages at specific points of execution
+- define messages to log at specific points of execution
+- use variables from the scope in messages or conditions
+- add, remove or update logging statements at runtime
 
 # Documentation
 
@@ -56,17 +58,32 @@
 
 # Structural Typing
 
-- types have "simplification" rules which allow a more complex or specific type to simplify into a less specific one
+- types have "simplification" rules which permit a "specific" type to "simplify" into a "simpler" one
 - a value of type A can be used anywhere a value of type B is expected as long as A simplifies to B
+- any type always simplifies to itself as a base case
 - an `int` type simplifies to any `int` or `num` type whose range is entirely contained within its own
 - a `num` type simplifies to any `num` type whose range is entirely contained within its own
-- an array of type A simplifies to any set of type A, or to any set or array of type B where A simplifies to B
-- a struct type simplifies to any other struct type containing the same or fewer fields where there is no ambiguity, regardless of name
-- a struct type containing any number of A values simplifies to a set of A containing those values
+- an array of A simplifies to any set, or array of equal or less length, of B where A simplifies to B
+- a struct containing A fields simplifies to a set of B where A simplifies to B
+- a struct simplifies to any other struct whose fields are a subset of simplifications of its own, regardless of field names
+- A simplifies to C if there is a function from C to B and A simplifies to B
+- when there are ambiguities in simplification the compiler will present the options and the corresponding clarification to add
 
 # Automatic Type Inference
 
+- function signatures are inferred automatically from the usages of their parameters and the value returned
+- parameters are inferred to be the most simplified value possible
+- return values are inferred to be the least simplified value possible
+- variable declarations can be without type and are inferred to have the most specific amongst their usages
+- variable declarations with types are checked to ensure they are specific enough to satisfy their usages
+- when inference requires two specific types which are incompatible then an error is raised
+
 # Automatic Concurrency and Asynchronicity
+
+- arrays may be treated as buffered channels at runtime and used to allow parallelism
+- hardware/driver/io calls in one statement may cause a context switch to other statements
+- repeated timer interrupts in one statement may cause statements to be scheduled to another core if available
+- no explicit locking or concurrency primitives in the language, all handled by the runtime
 
 # Statement Grouping
 
