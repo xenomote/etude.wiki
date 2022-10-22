@@ -2,18 +2,20 @@
 
 - there are two numeric types families `int` for integers and `num` for floating point numbers
 - suffixed with a 8-multiple bit width, i.e. `int8`, `num32` etc
-- optionally prefixed with a `u` to specify unsigned
-- alternatively specified with min-max value range i.e `int[6:10]` which enforces range constraints (no `u` prefix permitted)
-- backed by the most appropriate hardware type, software arithmetic used where necessary
+- `num`s optionally suffixed with power of 10 precision, i.e. `num32[-3]`, checked for feasibility
+- optionally prefixed with a `u` to specify unsigned i.e. `uint16`, `unum64`
+- alternatively suffixed with min-max value range i.e `int[6:10]` which enforces range constraints (no `u` prefix permitted)
+- `num`s may specify both range and precision comma separated, i.e. `num[-2E20:2E20,+4]`, no bit with allowed, checked for feasibility
+- all backed by the most appropriate hardware type, range translations and software arithmetic used if necessary
 - language keywords to obtain the max and min value of a type as a constant
-- overflows, underflows, truncation, etc are all statically checked or require explicit error handling otherwise
+- overflows, underflows, truncation, etc are all statically checked to create necessary error points
 - `bit` is the type for boolean operations, backed by the most appropriate hardware type, may be coalesced with other `bit`s
 
 # Structs, Arrays, Maps and Sets
 
 - structs `{...}` are an inhomogeneous type collection of values, with no implied ordering, accessible by name
 - arrays `[]T` are a homogeneous type collection of values, with implied ordering, accessible by index
-- arrays may optionally have a fixed size, which is a feature of its type
+- arrays may optionally have a fixed size, which is a feature of its type i.e. `[10]int8`
 - maps `[K]V` are a homogeneous collection of unique keys which map to values, with no implied ordering, accessible through the keys
 - sets `[T]` are a homogeneous type collection of unique values, with no implied ordering, accessible only through existence checks
 - language keywords to obtain the length of an array, number of keys in a map or the number of elements in a set
@@ -37,8 +39,8 @@
 
 # Error Handling
 
-- checked and enforced statically by the compiler, errors cannot be ignored
-- keywords for different error handling strategies
+- checked and enforced statically by the compiler to create error "points", errors cannot be ignored
+- keywords for different error handling strategies to apply at any given point
 - termination policy is permitted but only from the main function
 - retry policies can specify number of attempts, timeouts, conditions
 - adjustment policy can modify a value in scope at the point of error
@@ -62,14 +64,16 @@
 # Structural Typing
 
 - types have "simplification" rules which permit a "specific" type to "simplify" into a "simpler" one
-- a value of type A can be used anywhere a value of type B is expected as long as A simplifies to B
+- a value of type `A` can be used anywhere a value of type `B` is expected as long as `A` simplifies to `B`
 - any type always simplifies to itself as a base case
 - an `int` type simplifies to any `int` or `num` type whose range is entirely contained within its own
 - a `num` type simplifies to any `num` type whose range is entirely contained within its own
-- an array of A simplifies to any set, or array of equal or less length, of B where A simplifies to B
-- a struct containing A fields simplifies to a set of B where A simplifies to B
+- an array `[]A` simplifies to `[B]`, `[]B`, where `A` simplifies to `B`
+- an array `[n]A` simplifies to `[B]`, `[]B`, `[m]B`, where `A` simplifies to `B` and m <= n
+- a map `[K]V` simplifies to `[L]`, `[W]`, `[{L, W}]`, where `K` simplifies to  `L` and `V` simplifies to `W`
+- a struct `{A, A, A, ...}` simplifies to `[B]`, where `A` simplifies to `B`
 - a struct simplifies to any other struct whose fields are a subset of simplifications of its own, regardless of field names
-- A simplifies to C if there is a function from C to B and A simplifies to B
+- `A` simplifies to `B` if there is a function from `A` to `B`
 - when there are ambiguities in simplification the compiler will present the options and the corresponding clarification to add
 
 # Automatic Type Inference
