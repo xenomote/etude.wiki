@@ -6,21 +6,21 @@
 
 # Separate Files
 
-# Documentation
+# Error Handling
 
 # Logging
 
-# Error Handling
-
-# Statement Grouping
-
-# Automatic Code Rearrangement
+# Documentation
 
 # Structural Typing
 
 # Automatic Type Inference
 
 # Automatic Concurrency and Asynchronicity
+
+# Statement Grouping
+
+# Automatic Code Rearrangement
 
 
 
