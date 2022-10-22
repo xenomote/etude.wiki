@@ -9,21 +9,24 @@
 - overflows, underflows, truncation, etc are all statically checked or require explicit error handling otherwise
 - `bit` is the type for boolean operations, backed by the most appropriate hardware type, may be coalesced with other `bit`s
 
-# Structs, Arrays and Sets
+# Structs, Arrays, Maps and Sets
 
-- structs are an inhomogeneous type collection of values, with no implied ordering, accessible by name
-- arrays are a homogeneous type collection of values, with implied ordering, accessible by index
+- structs `{...}` are an inhomogeneous type collection of values, with no implied ordering, accessible by name
+- arrays `[]T` are a homogeneous type collection of values, with implied ordering, accessible by index
 - arrays may optionally have a fixed size, which is a feature of its type
-- sets are a homogeneous type collection of values, with no implied ordering, accessible only through membership checks
-- language keywords to obtain the length of an array or the number of elements in a set
+- maps `[K]V` are a homogeneous collection of unique keys which map to values, with no implied ordering, accessible through the keys
+- sets `[T]` are a homogeneous type collection of unique values, with no implied ordering, accessible only through existence checks
+- language keywords to obtain the length of an array, number of keys in a map or the number of elements in a set
 - language keywords to apply a sort function based on element values, to turn a set into an array, or to reorder an array
-- operators for concatenation, union, intersection, difference, merge, etc where appropriate 
+- language keywords to check for existence in a map or set
+- operators for concatenation, union, intersection, difference, merge, append etc where appropriate 
+- string is just `[]uint8`, no null byte
+- `[T]bit` differs from `[T]` because getting a non-existent value from a map creates an error point while a set returns false
 
 # No Global State
 
 - only functions and constants are accessible at global scope
 - standard library designed so that kernel functionality is accessed statelessly
-- copy on write paging used where necessary to provide immutable access to hardware resources
 
 # Separate Files
 
