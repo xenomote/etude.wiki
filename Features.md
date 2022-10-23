@@ -66,24 +66,27 @@
 - types have "simplification" rules which permit a "specific" type to "simplify" into a "simpler" one
 - a value of type `A` can be used anywhere a value of type `B` is expected as long as `A` simplifies to `B`
 - any type always simplifies to itself as a base case
-- an `int` type simplifies to any `int` or `num` type whose range is entirely contained within its own
-- a `num` type simplifies to any `num` type whose range is entirely contained within its own
-- an array `[]A` simplifies to `[B]`, `[]B`, where `A` simplifies to `B`
-- an array `[n]A` simplifies to `[B]`, `[]B`, `[m]B`, where `A` simplifies to `B` and m <= n
-- a map `[K]V` simplifies to `[L]`, `[W]`, `[{L, W}]`, where `K` simplifies to  `L` and `V` simplifies to `W`
-- a struct `{A, A, A, ...}` simplifies to `[B]`, where `A` simplifies to `B`
-- a struct simplifies to any other struct whose fields are a subset of simplifications of its own, regardless of field names
+- a `num` type simplifies to any `num` type containing its entire range with equal or greater precision
+- an array `[]A` simplifies to `[A]`, `[]A`
+- an array `[n]A` simplifies to `[A]`, `[]A`, `[m]A`, where m <= n
+- a map `[K]V` simplifies to `[K]`, `[V]`, `[{K, V}]`
+- a set `[A]` simplifies to `[B]` if `A` simplifies to `B`
+- a set `[[A]]` simplifies to `[A]`
+- a struct `{A}` simplifies to `A`
+- a struct `{A, A, A, ...}` simplifies to `[A]`
+- a struct simplifies to a struct with fields removed or renamed
 - `A` simplifies to `B` if there is a function from `A` to `B`
+- named types will guide default behaviour but if names do not provide a solution they can be ignored
 - when there are ambiguities in simplification the compiler will present the options and the corresponding clarification to add
 
 # Automatic Type Inference
 
 - function signatures are inferred automatically from the usages of their parameters and the value returned
-- parameters are inferred to be the most simplified value possible
-- return values are inferred to be the least simplified value possible
-- variable declarations can be without type and are inferred to have the most specific amongst their usages
-- variable declarations with types are checked to ensure they are specific enough to satisfy their usages
-- when inference requires two specific types which are incompatible then an error is raised
+- parameters are inferred to be as simplified as possible
+- return values are inferred to be as specific as possible
+- variable declarations without type are inferred to have their most specific usage type
+- variable declarations with types are checked to ensure they are at least as specific as their usages
+- when inference requires two incompatible specific types then a type error is raised
 
 # Automatic Concurrency and Asynchronicity
 
