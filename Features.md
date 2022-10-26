@@ -94,6 +94,7 @@
 - hardware/driver/io calls in one statement may cause a context switch to other statements
 - repeated timer interrupts in one statement may cause statements to be scheduled to another core if available
 - no explicit locking or concurrency primitives in the language, all handled by the runtime
+- creates config files on compilation which are used to tune specific concurrency parameters
 
 # Statement Grouping
 
